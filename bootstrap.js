@@ -1769,8 +1769,15 @@ document.addEventListener(
      createVFRestingShell();
    }
 
+    // Shared visitor identity across Digitol subdomains
+    const sharedVisitorID = document.cookie
+      .split("; ")
+      .find(c => c.startsWith("digitol_visitor_id="))
+      ?.split("=")[1];
+     
     const loadConfig = {
       verify: { projectID: VF_SITE_CONFIG.projectID },
+      userID: sharedVisitorID, 
       url: "https://general-runtime.voiceflow.com",
       versionID: VF_SITE_CONFIG.environmentID || "production",
       autostart: VF_SITE_CONFIG.environmentID ? true : !isHomePage,
