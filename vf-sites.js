@@ -150,6 +150,31 @@ window.VF_SITES = {
       "Ask me anything about our services, solutions, or technology...",
 
     prompts: [ ]
-  }
+  },
 
+
+  // ---------------------------------------------------
+  // Digitol Services Sub Domain App
+  // ---------------------------------------------------
+  "app.digitolservices.com": {
+    projectID: "6ab6aa15edc161c69d9f0ffb",
+      environmentID: "main",
+    agentName: "Alex",
+
+    avatarUrl:
+      "https://info.digitolservices.com/hubfs/Digitol/Digitol/Agent%20Alex.png",
+
+    accentColor: "#809398",
+
+    subtitle: "Your AI Agent. Real Answers.",
+
+    description:
+      "Powered by our Natural Language Model (NLM) with real-time access to our Living Knowledge Base. Ask anything. Get accurate answers instantly.",
+
+    inputPlaceholder:
+      "Ask me anything about our services, solutions, or technology...",
+
+    prompts: [ ]
+  }
+ 
 };
