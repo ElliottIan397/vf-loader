@@ -44,6 +44,34 @@ console.log("📍 VF PAGE MODE:", isHomePage ? "HOME (embedded)" : "NOT HOME (fl
 // -----------------------------------------------------
 window.vfExtensions = [];
 
+/* ---------- MIR SECTION NAVIGATION MODULE ---------- */
+
+const mirNavigationReady = new Promise((resolve) => {
+  const mirNavigationScript = document.createElement("script");
+
+  mirNavigationScript.src =
+    "https://elliottian397.github.io/vf-loader/mir-navigation.js";
+
+  mirNavigationScript.onload = () => {
+    if (window.DigitolMIRNavigation?.extension) {
+      window.vfExtensions.push(
+        window.DigitolMIRNavigation.extension
+      );
+      console.log("✅ MIR navigation extension registered");
+    } else {
+      console.warn("⚠️ MIR navigation extension unavailable");
+    }
+    resolve();
+  };
+
+  mirNavigationScript.onerror = () => {
+    console.error("❌ MIR navigation module failed to load");
+    resolve();
+  };
+
+  document.head.appendChild(mirNavigationScript);
+});
+
 /* ---------- LOGIN FORM EXTENSION ---------- */
 window.vfExtensions.push({
   name: "login_form",
@@ -1761,7 +1789,9 @@ document.addEventListener(
       };
     }
 
-    window.voiceflow.chat.load(loadConfig).then(() => {
+    mirNavigationReady.then(() => {
+  return window.voiceflow.chat.load(loadConfig);
+}).then(() => {
       console.log("🎉 VF CHAT INITIALIZED");
 
       armWhenVFReady();
