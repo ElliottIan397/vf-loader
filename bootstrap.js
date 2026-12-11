@@ -906,35 +906,6 @@ function deactivateVFModal() {
   window.__vfModalActivated = false;
 }
 
-// --------------------------------------------------------------
-// 2a. Force Logout and variable reset in existing browser session
-// --------------------------------------------------------------
-function interceptStartNewChat() {
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-
-    if (
-      btn.id === "vfrc-start-chat" ||
-      btn.innerText?.toLowerCase().includes("start new chat")
-    ) {
-      console.warn("🔁 Start new chat clicked — forcing hard reset");
-
-      deactivateVFModal(); // ✅ ADD THIS LINE
-
-      // Hard reset VF state
-      // localStorage.removeItem("voiceflow-webchat-conversation");
-      // localStorage.removeItem("voiceflow-webchat-session");
-
-      // ✅ Delegate ALL reset logic to LOGOUT
-      window.voiceflow?.chat?.interact({
-        type: "custom",
-        payload: { name: "LOGOUT", payload: {} }
-      });
-    }
-  });
-}
-
 // First Interaction Freeze Background    
 function armFirstInteractionFreeze() {
   if (!isHomePage) return;
@@ -1769,15 +1740,8 @@ document.addEventListener(
      createVFRestingShell();
    }
 
-    // Shared visitor identity across Digitol subdomains
-    const sharedVisitorID = document.cookie
-      .split("; ")
-      .find(c => c.startsWith("digitol_visitor_id="))
-      ?.split("=")[1];
-     
     const loadConfig = {
       verify: { projectID: VF_SITE_CONFIG.projectID },
-      userID: sharedVisitorID, 
       url: "https://general-runtime.voiceflow.com",
       versionID: VF_SITE_CONFIG.environmentID || "production",
       autostart: VF_SITE_CONFIG.environmentID ? true : !isHomePage,
@@ -1802,7 +1766,6 @@ document.addEventListener(
       console.log("🎉 VF CHAT INITIALIZED");
 
       armWhenVFReady();
-      interceptStartNewChat();
 
       // V3 home pages start with the legacy custom resting shell.
       // Digitol V4 keeps the native embedded Voiceflow Agent visible.
