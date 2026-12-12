@@ -1783,7 +1783,17 @@ document.addEventListener(
 
         const chat = window.voiceflow.chat;
 
-        if (loadConfig.render?.mode !== "embedded") {
+        if (loadConfig.render?.mode === "embedded") {
+          if (!window.__vfModalActivated) {
+            window.__vfModalActivated = true;
+            activateVFModal();
+          }
+
+          const ready = await waitForVFWelcomeButtons(
+            loadConfig.render.target
+          );
+          if (!ready) return;
+        } else {
           await chat.open();
         }
 
