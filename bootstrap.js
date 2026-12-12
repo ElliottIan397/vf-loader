@@ -958,28 +958,6 @@ function armFirstInteractionFreeze() {
   vfHost.addEventListener("pointerdown", handler, true);
 }
 
-async function waitForVFWelcomeButtons(host) {
-  const selector = ".vfrc-system-response--actions button:not(:disabled)";
-  const deadline = Date.now() + 15000;
-
-  while (Date.now() < deadline) {
-    const root = host.shadowRoot;
-
-    if (root?.querySelector(selector)) return true;
-
-    const hasUserMessage = root?.querySelector(".vfrc-user-response");
-    const canType = root?.querySelector(
-      "textarea.vfrc-chat-input:not(:disabled):not([readonly])"
-    );
-
-    if (hasUserMessage && canType) return true;
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-
-  console.warn("Voiceflow welcome buttons did not appear");
-  return false;
-}
-
 function armWhenVFReady() {
   if (!isHomePage) return;
 
@@ -1775,6 +1753,18 @@ document.addEventListener(
       },
     };
 
+    const question = new URLSearchParams(window.location.search)
+      .get("q")?.trim();
+
+    if (question) {
+      loadConfig.launch = {
+        event: {
+          type: "launch",
+          payload: { initialQuestion: question },
+        },
+      };
+    }
+     
     if (isHomePage && !isPhone) {
       loadConfig.render = {
         mode: "embedded",
@@ -1798,28 +1788,16 @@ document.addEventListener(
           }
         }
 
-        const question = new URLSearchParams(window.location.search)
-          .get("q")?.trim();
-
         if (!question) return;
-
-        const chat = window.voiceflow.chat;
 
         if (loadConfig.render?.mode === "embedded") {
           if (!window.__vfModalActivated) {
             window.__vfModalActivated = true;
             activateVFModal();
           }
-
-          const ready = await waitForVFWelcomeButtons(
-            loadConfig.render.target
-          );
-          if (!ready) return;
         } else {
-          await chat.open();
+          await window.voiceflow.chat.open();
         }
-
-        await chat.interact({ type: "text", payload: question });
       })
       .catch((error) => {
         console.error("Voiceflow initialization or URL question failed", error);
