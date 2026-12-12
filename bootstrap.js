@@ -958,6 +958,19 @@ function armFirstInteractionFreeze() {
   vfHost.addEventListener("pointerdown", handler, true);
 }
 
+async function waitForVFWelcomeButtons(host) {
+  const selector = ".vfrc-system-response--actions button:not(:disabled)";
+  const deadline = Date.now() + 15000;
+
+  while (Date.now() < deadline) {
+    if (host.shadowRoot?.querySelector(selector)) return true;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  console.warn("Voiceflow welcome buttons did not appear");
+  return false;
+}
+
 function armWhenVFReady() {
   if (!isHomePage) return;
 
