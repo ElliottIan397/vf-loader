@@ -1746,7 +1746,7 @@ document.addEventListener(
       versionID: VF_SITE_CONFIG.environmentID || "production",
       autostart: VF_SITE_CONFIG.environmentID ? true : !isHomePage,
       assistant: {
-        persistence: "memory",
+        persistence: "localStorage",
         stylesheet:
           "https://digitolblob.azureedge.net/clientsite/css/skins/blue.css",
         extensions: window.vfExtensions,
