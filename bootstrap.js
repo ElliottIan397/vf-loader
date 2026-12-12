@@ -963,7 +963,16 @@ async function waitForVFWelcomeButtons(host) {
   const deadline = Date.now() + 15000;
 
   while (Date.now() < deadline) {
-    if (host.shadowRoot?.querySelector(selector)) return true;
+    const root = host.shadowRoot;
+
+    if (root?.querySelector(selector)) return true;
+
+    const hasUserMessage = root?.querySelector(".vfrc-user-response");
+    const canType = root?.querySelector(
+      "textarea.vfrc-chat-input:not(:disabled):not([readonly])"
+    );
+
+    if (hasUserMessage && canType) return true;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 
