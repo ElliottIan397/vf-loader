@@ -906,6 +906,35 @@ function deactivateVFModal() {
   window.__vfModalActivated = false;
 }
 
+// --------------------------------------------------------------
+// 2a. Force Logout and variable reset in existing browser session
+// --------------------------------------------------------------
+function interceptStartNewChat() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    if (
+      btn.id === "vfrc-start-chat" ||
+      btn.innerText?.toLowerCase().includes("start new chat")
+    ) {
+      console.warn("🔁 Start new chat clicked — forcing hard reset");
+
+      deactivateVFModal(); // ✅ ADD THIS LINE
+
+      // Hard reset VF state
+      // localStorage.removeItem("voiceflow-webchat-conversation");
+      // localStorage.removeItem("voiceflow-webchat-session");
+
+      // ✅ Delegate ALL reset logic to LOGOUT
+      window.voiceflow?.chat?.interact({
+        type: "custom",
+        payload: { name: "LOGOUT", payload: {} }
+      });
+    }
+  });
+}
+
 // First Interaction Freeze Background    
 function armFirstInteractionFreeze() {
   if (!isHomePage) return;
@@ -1746,25 +1775,13 @@ document.addEventListener(
       versionID: VF_SITE_CONFIG.environmentID || "production",
       autostart: VF_SITE_CONFIG.environmentID ? true : !isHomePage,
       assistant: {
-        persistence: "sessionStorage",
+        persistence: "localStorage",
         stylesheet:
           "https://digitolblob.azureedge.net/clientsite/css/skins/blue.css",
         extensions: window.vfExtensions,
       },
     };
 
-    const question = new URLSearchParams(window.location.search)
-      .get("q")?.trim();
-
-    if (question) {
-      loadConfig.launch = {
-        event: {
-          type: "launch",
-          payload: { initialQuestion: question },
-        },
-      };
-    }
-     
     if (isHomePage && !isPhone) {
       loadConfig.render = {
         mode: "embedded",
@@ -1772,36 +1789,24 @@ document.addEventListener(
       };
     }
 
-    mirNavigationReady
-      .then(() => window.voiceflow.chat.load(loadConfig))
-      .then(async () => {
-        console.log("🎉 VF CHAT INITIALIZED");
+    mirNavigationReady.then(() => {
+  return window.voiceflow.chat.load(loadConfig);
+}).then(() => {
+      console.log("🎉 VF CHAT INITIALIZED");
 
-        armWhenVFReady();
+      armWhenVFReady();
+      interceptStartNewChat();
 
-        // V3 home pages start with the legacy custom resting shell.
-        // Digitol V4 keeps the native embedded Voiceflow Agent visible.
-        if (isHomePage && !VF_SITE_CONFIG.environmentID) {
-          const vfHost = document.getElementById(VF_HOME_TARGET_ID);
-          if (vfHost) {
-            vfHost.style.display = "none";
-          }
+      // V3 home pages start with the legacy custom resting shell.
+      // Digitol V4 keeps the native embedded Voiceflow Agent visible.
+      if (isHomePage && !VF_SITE_CONFIG.environmentID) {
+        const vfHost = document.getElementById(VF_HOME_TARGET_ID);
+        if (vfHost) {
+          vfHost.style.display = "none";
         }
+      }
+    });
 
-        if (!question) return;
-
-        if (loadConfig.render?.mode === "embedded") {
-          if (!window.__vfModalActivated) {
-            window.__vfModalActivated = true;
-            activateVFModal();
-          }
-        } else {
-          await window.voiceflow.chat.open();
-        }
-      })
-      .catch((error) => {
-        console.error("Voiceflow initialization or URL question failed", error);
-      });
 
     if (isHomePage) {
       // Attempt immediately (covers fast-load case)
@@ -1818,6 +1823,37 @@ document.addEventListener(
 
       observer.observe(document.body, { childList: true, subtree: true });
     }
+
+    /* ---------- ?q= PRE-SEED SUPPORT ---------- */
+    (function autoSendQuery() {
+      const params = new URLSearchParams(location.search);
+      const raw = params.get("q");
+      if (!raw || window.__vf_preQ_sent) return;
+
+      const preQ = raw.replace(/\+/g, " ").trim();
+      let tries = 0;
+
+      const timer = setInterval(() => {
+        const api = window.voiceflow?.chat;
+        if (api && typeof api.interact === "function") {
+          clearInterval(timer);
+          window.__vf_preQ_sent = true;
+
+          try {
+            api.open();
+            api.interact({ type: "launch" });
+            setTimeout(() => {
+              api.interact({ type: "text", payload: preQ });
+            }, 400);
+          } catch (e) {
+            console.error("VF preQ send failed", e);
+          }
+        } else if (++tries > 60) {
+          clearInterval(timer);
+          console.warn("VF API not ready for preQ");
+        }
+      }, 250);
+    })();
   };
 
   document.head.appendChild(script);
