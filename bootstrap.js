@@ -1841,6 +1841,12 @@ document.addEventListener(
 
           try {
             api.open();
+            
+            if (isHomePage && !isPhone) {
+              window.__vfModalActivated = true;
+              activateVFModal();
+            }
+            
             api.interact({ type: "launch" });
             setTimeout(() => {
               api.interact({ type: "text", payload: preQ });
