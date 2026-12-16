@@ -72,6 +72,27 @@ const mirNavigationReady = new Promise((resolve) => {
   document.head.appendChild(mirNavigationScript);
 });
 
+/* ---------- VF ANALYTICS MODULE ---------- */
+
+const vfAnalyticsReady = new Promise((resolve) => {
+  const script = document.createElement("script");
+
+  script.src =
+    "https://elliottian397.github.io/vf-loader/vf-analytics.js";
+
+  script.onload = () => {
+    console.log("VF analytics module loaded");
+    resolve();
+  };
+
+  script.onerror = () => {
+    console.warn("VF analytics module failed to load");
+    resolve();
+  };
+
+  document.head.appendChild(script);
+});
+
 /* ---------- LOGIN FORM EXTENSION ---------- */
 window.vfExtensions.push({
   name: "login_form",
@@ -1789,7 +1810,7 @@ document.addEventListener(
       };
     }
 
-    mirNavigationReady.then(() => {
+    Promise.all([mirNavigationReady, vfAnalyticsReady]).then(() => {
   return window.voiceflow.chat.load(loadConfig);
 }).then(() => {
       console.log("🎉 VF CHAT INITIALIZED");
