@@ -366,10 +366,12 @@ window.vfExtensions.push({
       "";
 
     // Approved internal destinations only.
-    const approvedDestinations = {
-      google_search_model:
-        "https://www.digitolservices.com/google-search-vs-ai-answer"
-    };
+      const approvedDestinations = {
+        google_search_model:
+          "https://www.digitolservices.com/google-search-vs-ai-answer",
+        growth_planner:
+          "https://app.digitolservices.com/growth-planner/"
+      };
 
     const target = approvedDestinations[destination];
 
