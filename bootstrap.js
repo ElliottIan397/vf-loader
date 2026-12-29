@@ -974,6 +974,18 @@ function armFirstInteractionFreeze() {
     if (window.__vfModalActivated) return;
     if (!e.isTrusted) return;
 
+     // Exclude native Voiceflow reset controls from modal activation
+const isResetControl = (e.composedPath?.() || []).some(el =>
+  el instanceof Element && (
+    el.id === "restart-chat" ||
+    el.classList.contains("vfrc-header--button") ||
+    el.textContent?.trim().toLowerCase() === "start new chat"
+      && el.tagName === "BUTTON"
+  )
+);
+
+if (isResetControl) return;
+
     const vfHost = document.getElementById("voiceflow-chat-frame");
     if (!vfHost) return;
 
