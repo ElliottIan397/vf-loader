@@ -1003,8 +1003,10 @@ if (isResetControl) return;
     }
 
     // --- KEYBOARD EVENTS ---
-    if (e.type === "keydown") {
-      const active = document.activeElement;
+   if (e.type === "keydown") {
+     if (e.key !== "Enter") return;
+   
+     const active = document.activeElement;
 
       const vfHasFocus =
         active === vfHost ||
