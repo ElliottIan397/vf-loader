@@ -990,7 +990,7 @@ if (isResetControl) return;
     if (!vfHost) return;
 
     // --- POINTER EVENTS ---
-    if (e.type === "pointerdown") {
+    if (e.type === "click") {
       const path = e.composedPath?.() || [];
       const originatedInsideVF =
         path.includes(vfHost) || vfHost.contains(e.target);
@@ -1021,7 +1021,7 @@ if (isResetControl) return;
   };
 
   vfHost.addEventListener("keydown", handler, true);
-  vfHost.addEventListener("pointerdown", handler, true);
+  vfHost.addEventListener("click", handler, false);
 }
 
 function armWhenVFReady() {
