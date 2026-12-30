@@ -1806,6 +1806,23 @@ document.addEventListener(
      createVFRestingShell();
    }
 
+   // Clear expired Voiceflow session before initialization.
+      try {
+          const sessionStorageKey =
+              `voiceflow-session-${VF_SITE_CONFIG.projectID}`;
+      
+          const storedSession = JSON.parse(
+              localStorage.getItem(sessionStorageKey)
+          );
+      
+          if (storedSession?.status === "ENDED") {
+              localStorage.removeItem(sessionStorageKey);
+              console.log("VF: Expired session cleared");
+          }
+      } catch (error) {
+          console.warn("VF: Unable to inspect stored session", error);
+      }  
+     
     const loadConfig = {
       verify: { projectID: VF_SITE_CONFIG.projectID },
       url: "https://general-runtime.voiceflow.com",
