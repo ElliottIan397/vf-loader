@@ -5,6 +5,8 @@
 
 console.log("🚀 VF BOOTSTRAP START");
 
+console.log("DIGITOL LOCAL TEST VERSION");
+
 // 🔴 HARD RESET MODAL STATE ON LOAD
 if (document.body) {
   document.body.classList.remove("vf-modal-open");
@@ -394,7 +396,40 @@ window.vfExtensions.push({
 
     console.log("🧭 Navigating to:", target);
 
-    window.location.href = target;
+    if (destination === "growth_planner") {
+    const sessionKey =
+        `voiceflow-session-${VF_SITE_CONFIG.projectID}`;
+
+    const deadline = Date.now() + 15000;
+
+    const waitForSessionEnd = () => {
+        try {
+            const session = JSON.parse(
+                localStorage.getItem(sessionKey)
+            );
+
+            if (session?.status === "ENDED") {
+                console.log("VF: Session ended - opening Growth Planner");
+                window.location.href = target;
+                return;
+            }
+        } catch (error) {
+            console.warn("VF: Session inspection failed", error);
+        }
+
+        if (Date.now() >= deadline) {
+            console.warn("VF: Session termination timed out - navigation cancelled");
+            return;
+        }
+
+        setTimeout(waitForSessionEnd, 200);
+    };
+
+    setTimeout(waitForSessionEnd, 200);
+    return;
+}
+
+window.location.href = target;
   },
 });
 
@@ -911,13 +946,44 @@ function deactivateVFModal() {
     const vfHost = document.getElementById(VF_HOME_TARGET_ID);
     const shell = document.getElementById("vf-resting-shell");
 
-    if (shell) {
-      shell.style.display = "none";
-    }
+let returnToRest = false;
 
-    if (vfHost) {
-      vfHost.style.display = "block";
+if (VF_HOSTNAME === "digitolservices.com" && !isPhone) {
+    try {
+        const storedSession = JSON.parse(
+            localStorage.getItem(
+                `voiceflow-session-${VF_SITE_CONFIG.projectID}`
+            )
+        );
+
+        returnToRest = !(
+            storedSession?.status === "ACTIVE" &&
+            storedSession?.turns?.length > 1
+        );
+    } catch (error) {
+        returnToRest = false;
     }
+}
+
+if (returnToRest) {
+    createVFRestingShell();
+}
+
+const restingShell = document.getElementById("vf-resting-shell");
+
+if (restingShell) {
+    restingShell.style.display = returnToRest ? "" : "none";
+
+    if (returnToRest) {
+        const input = restingShell.querySelector(".vf-resting-query");
+        if (input) input.value = "";
+    }
+}
+
+if (vfHost) {
+    vfHost.style.display =
+        returnToRest && restingShell ? "none" : "block";
+}
 
     setTimeout(() => {
       applyFullWidthIfHome();
@@ -1869,14 +1935,44 @@ document.addEventListener(
       armWhenVFReady();
       interceptStartNewChat();
 
-      // V3 home pages start with the legacy custom resting shell.
-      // Digitol V4 keeps the native embedded Voiceflow Agent visible.
-      if (isHomePage && !VF_SITE_CONFIG.environmentID) {
-        const vfHost = document.getElementById(VF_HOME_TARGET_ID);
-        if (vfHost) {
-          vfHost.style.display = "none";
+      // Display compact resting shell on eligible home pages.
+if (isHomePage && !isPhone) {
+    let showRestingShell = !VF_SITE_CONFIG.environmentID;
+
+    if (VF_HOSTNAME === "digitolservices.com") {
+        try {
+            const storedSession = JSON.parse(
+                localStorage.getItem(
+                    `voiceflow-session-${VF_SITE_CONFIG.projectID}`
+                )
+            );
+
+            const hasEngaged =
+                storedSession?.status === "ACTIVE" &&
+                storedSession?.turns?.length > 1;
+
+            const hasPreloadedQuery =
+                !!new URLSearchParams(location.search)
+                    .get("q")?.trim();
+
+            showRestingShell =
+                !hasEngaged && !hasPreloadedQuery;
+
+        } catch (error) {
+            showRestingShell = false;
         }
-      }
+    }
+
+    if (showRestingShell) {
+        createVFRestingShell();
+
+        const vfHost = document.getElementById(VF_HOME_TARGET_ID);
+
+        if (vfHost && document.getElementById("vf-resting-shell")) {
+            vfHost.style.display = "none";
+        }
+    }
+}
     });
 
 
@@ -1945,3 +2041,4 @@ window.onload = function () {
     window.scrollTo(0, 0);
   }
 };
+
