@@ -149,7 +149,24 @@ window.VF_SITES = {
     inputPlaceholder:
       "Ask me anything about our services, solutions, or technology...",
 
-    prompts: [ ]
+    prompts: [
+  {
+    label: "Managed Service Provider",
+    query: "I am a Managed Service Provider"
+  },
+  {
+    label: "Managed Print Dealer",
+    query: "I am a Managed Print Dealer"
+  },
+  {
+    label: "Office Products Dealer",
+    query: "I am an Office Products Dealer"
+  },
+  {
+    label: "Commercial Furniture Dealer",
+    query: "I am a Commercial Furniture Dealer"
+  }
+]
   },
 
 
