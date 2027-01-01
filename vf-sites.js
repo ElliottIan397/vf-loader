@@ -147,7 +147,7 @@ window.VF_SITES = {
       "Powered by our Natural Language Model (NLM) with real-time access to our Living Knowledge Base. Ask anything. Get accurate answers instantly.",
 
     inputPlaceholder:
-      "Ask me anything about our services, solutions, or technology...",
+      "Click a button to let me know who you are and ask me anything about our services, solutions, or technology...",
 
     prompts: [
   {
