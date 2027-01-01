@@ -1934,7 +1934,7 @@ document.addEventListener(
       interceptStartNewChat();
 
       // Display compact resting shell on eligible home pages.
-if (isHomePage && !isPhone) {
+if (isHomePage && (VF_HOSTNAME !== "digitolservices.com" || !isPhone)) {
     let showRestingShell = !VF_SITE_CONFIG.environmentID;
 
     if (VF_HOSTNAME === "digitolservices.com") {
