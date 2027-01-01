@@ -5,8 +5,6 @@
 
 console.log("🚀 VF BOOTSTRAP START");
 
-console.log("DIGITOL LOCAL TEST VERSION");
-
 // 🔴 HARD RESET MODAL STATE ON LOAD
 if (document.body) {
   document.body.classList.remove("vf-modal-open");
